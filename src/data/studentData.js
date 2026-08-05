@@ -1,0 +1,143 @@
+export const MENTOR_DATA = {
+  name: "Kumaran M",
+  role: "Mentor",
+  department: "Artificial Intelligence & Data Science",
+  college: "Apollo Engineering College",
+  employeeId: "MTR001",
+  email: "kumaran@example.com",
+  phone: "+91 9876543210",
+  studentsAssigned: 10
+};
+
+export const INITIAL_STUDENTS = [
+  {
+    id: 1,
+    name: "Alex Morgan",
+    rollNumber: "21AD001",
+    registerNumber: "310421104001",
+    department: "Artificial Intelligence & Data Science",
+    year: "III Year",
+    section: "Sec A",
+    attendanceStatus: "Present",
+    dailyProgress: 95,
+    mentorRemarks: "Excellent performance in Neural Network Capstone project.",
+    lastUpdated: "10:45 AM"
+  },
+  {
+    id: 2,
+    name: "Priya Sharma",
+    rollNumber: "21AD004",
+    registerNumber: "310421104004",
+    department: "Artificial Intelligence & Data Science",
+    year: "III Year",
+    section: "Sec A",
+    attendanceStatus: "Present",
+    dailyProgress: 78,
+    mentorRemarks: "Consistent effort in Data Pipeline & Indexing sprint.",
+    lastUpdated: "10:30 AM"
+  },
+  {
+    id: 3,
+    name: "Marcus Vance",
+    rollNumber: "21AD012",
+    registerNumber: "310421104012",
+    department: "Artificial Intelligence & Data Science",
+    year: "III Year",
+    section: "Sec B",
+    attendanceStatus: "Late",
+    dailyProgress: 45,
+    mentorRemarks: "Needs focus on Computer Vision lab submission and punctuality.",
+    lastUpdated: "11:05 AM"
+  },
+  {
+    id: 4,
+    name: "Sofia Chen",
+    rollNumber: "22AD008",
+    registerNumber: "310422104008",
+    department: "Artificial Intelligence & Data Science",
+    year: "II Year",
+    section: "Sec A",
+    attendanceStatus: "Present",
+    dailyProgress: 100,
+    mentorRemarks: "Outstanding algorithm implementation for NLP sentiment model.",
+    lastUpdated: "09:15 AM"
+  },
+  {
+    id: 5,
+    name: "David Miller",
+    rollNumber: "21AD019",
+    registerNumber: "310421104019",
+    department: "Artificial Intelligence & Data Science",
+    year: "III Year",
+    section: "Sec B",
+    attendanceStatus: "Absent",
+    dailyProgress: 30,
+    mentorRemarks: "Missed morning session; follow-up review scheduled.",
+    lastUpdated: "09:00 AM"
+  },
+  {
+    id: 6,
+    name: "Ananya Patel",
+    rollNumber: "20AD015",
+    registerNumber: "310420104015",
+    department: "Artificial Intelligence & Data Science",
+    year: "IV Year",
+    section: "Sec A",
+    attendanceStatus: "Present",
+    dailyProgress: 88,
+    mentorRemarks: "Great collaboration in Cloud Deployment sprint.",
+    lastUpdated: "10:15 AM"
+  },
+  {
+    id: 7,
+    name: "James Wilson",
+    rollNumber: "21AD022",
+    registerNumber: "310421104022",
+    department: "Artificial Intelligence & Data Science",
+    year: "III Year",
+    section: "Sec B",
+    attendanceStatus: "Present",
+    dailyProgress: 65,
+    mentorRemarks: "Progressing well on Deep Learning model benchmarking.",
+    lastUpdated: "11:15 AM"
+  },
+  {
+    id: 8,
+    name: "Elena Rostova",
+    rollNumber: "21AD031",
+    registerNumber: "310421104031",
+    department: "Artificial Intelligence & Data Science",
+    year: "III Year",
+    section: "Sec A",
+    attendanceStatus: "Present",
+    dailyProgress: 92,
+    mentorRemarks: "Submitted research paper draft ahead of deadline.",
+    lastUpdated: "09:45 AM"
+  },
+  {
+    id: 9,
+    name: "Rahul Verma",
+    rollNumber: "20AD009",
+    registerNumber: "310420104009",
+    department: "Artificial Intelligence & Data Science",
+    year: "IV Year",
+    section: "Sec B",
+    attendanceStatus: "Late",
+    dailyProgress: 50,
+    mentorRemarks: "Requires guidance on Autonomous Robotics project.",
+    lastUpdated: "10:50 AM"
+  },
+  {
+    id: 10,
+    name: "Chloe Bennett",
+    rollNumber: "22AD003",
+    registerNumber: "310422104003",
+    department: "Artificial Intelligence & Data Science",
+    year: "II Year",
+    section: "Sec A",
+    attendanceStatus: "Absent",
+    dailyProgress: 25,
+    mentorRemarks: "Medical leave reported; rescheduled evaluation session.",
+    lastUpdated: "08:45 AM"
+  }
+];
