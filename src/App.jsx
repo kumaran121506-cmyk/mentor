@@ -1,167 +1,205 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { INITIAL_STUDENTS } from './data/studentData';
-import { MentorCard } from './components/MentorCard';
-import { StudentFilterBar } from './components/StudentFilterBar';
+import { INITIAL_STUDENTS, MENTOR_NAME } from './data/studentData';
+import { Header } from './components/Header';
+import { StudentControls } from './components/StudentControls';
 import { StudentTable } from './components/StudentTable';
-import { EditStudentModal } from './components/EditStudentModal';
-import { UserCheck, UserX, Clock, Users } from 'lucide-react';
+import { Pagination } from './components/Pagination';
 import './App.css';
 
 export default function App() {
-  const [students, setStudents] = useState(() => {
-    const saved = localStorage.getItem('mentor_dashboard_students');
-    return saved ? JSON.parse(saved) : INITIAL_STUDENTS;
+  const [students] = useState(INITIAL_STUDENTS);
+
+  // Filters & Search State
+  const [searchTerm, setSearchTerm] = useState('');
+  const [departmentFilter, setDepartmentFilter] = useState('All');
+  const [yearFilter, setYearFilter] = useState('All');
+
+  // Sorting State
+  const [sortConfig, setSortConfig] = useState({ key: 'sNo', direction: 'asc' });
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+
+  // Dark Mode State
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem('mentor_dashboard_theme');
+    if (saved !== null) return JSON.parse(saved);
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [attendanceFilter, setAttendanceFilter] = useState('All');
-  const [selectedStudent, setSelectedStudent] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
   useEffect(() => {
-    localStorage.setItem('mentor_dashboard_students', JSON.stringify(students));
+    localStorage.setItem('mentor_dashboard_theme', JSON.stringify(darkMode));
+    if (darkMode) {
+      document.documentElement.classList.add('dark-theme');
+    } else {
+      document.documentElement.classList.remove('dark-theme');
+    }
+  }, [darkMode]);
+
+  // Extract unique departments & years for dropdowns
+  const departments = useMemo(() => {
+    const set = new Set(students.map(s => s.department));
+    return Array.from(set).sort();
   }, [students]);
 
-  // Quick Attendance Update (P / A / L)
-  const handleUpdateAttendance = (studentId, newStatus) => {
-    setStudents(prev => prev.map(s => {
-      if (s.id === studentId) {
-        return {
-          ...s,
-          attendanceStatus: newStatus,
-          lastUpdated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        };
-      }
-      return s;
-    }));
-  };
-
-  // Open Edit Modal
-  const handleEditStudent = (student) => {
-    setSelectedStudent(student);
-    setIsModalOpen(true);
-  };
-
-  // Save Modal Edits
-  const handleSaveStudent = (updatedStudent) => {
-    setStudents(prev => prev.map(s => s.id === updatedStudent.id ? updatedStudent : s));
-    setIsModalOpen(false);
-    setSelectedStudent(null);
-  };
-
-  // Reset to default data
-  const handleResetData = () => {
-    setStudents(INITIAL_STUDENTS);
-    setSearchTerm('');
-    setAttendanceFilter('All');
-    localStorage.removeItem('mentor_dashboard_students');
-  };
+  const years = useMemo(() => {
+    return ['I Year', 'II Year', 'III Year', 'IV Year'];
+  }, []);
 
   // Filter & Search Logic
   const filteredStudents = useMemo(() => {
     return students.filter(student => {
-      const matchesSearch = student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            student.rollNumber.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesAttendance = attendanceFilter === 'All' || student.attendanceStatus === attendanceFilter;
-      return matchesSearch && matchesAttendance;
-    });
-  }, [students, searchTerm, attendanceFilter]);
+      const term = searchTerm.trim().toLowerCase();
+      const matchesSearch =
+        term === '' ||
+        student.name.toLowerCase().includes(term) ||
+        student.registerNo.toLowerCase().includes(term) ||
+        student.department.toLowerCase().includes(term) ||
+        student.year.toLowerCase().includes(term);
 
-  // Metrics
-  const presentCount = students.filter(s => s.attendanceStatus === 'Present').length;
-  const absentCount = students.filter(s => s.attendanceStatus === 'Absent').length;
-  const lateCount = students.filter(s => s.attendanceStatus === 'Late').length;
+      const matchesDept = departmentFilter === 'All' || student.department === departmentFilter;
+      const matchesYear = yearFilter === 'All' || student.year === yearFilter;
+
+      return matchesSearch && matchesDept && matchesYear;
+    });
+  }, [students, searchTerm, departmentFilter, yearFilter]);
+
+  // Sorting Logic
+  const sortedStudents = useMemo(() => {
+    const sorted = [...filteredStudents];
+    if (!sortConfig.key) return sorted;
+
+    sorted.sort((a, b) => {
+      let aVal = a[sortConfig.key];
+      let bVal = b[sortConfig.key];
+
+      if (typeof aVal === 'string') {
+        aVal = aVal.toLowerCase();
+        bVal = bVal.toLowerCase();
+      }
+
+      if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+    return sorted;
+  }, [filteredStudents, sortConfig]);
+
+  // Reset page to 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, departmentFilter, yearFilter]);
+
+  // Pagination Logic
+  const totalPages = Math.ceil(sortedStudents.length / pageSize);
+  const paginatedStudents = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    return sortedStudents.slice(startIndex, startIndex + pageSize);
+  }, [sortedStudents, currentPage, pageSize]);
+
+  // Toggle sorting column
+  const handleSort = (columnKey) => {
+    setSortConfig(prev => {
+      if (prev.key === columnKey) {
+        return {
+          key: columnKey,
+          direction: prev.direction === 'asc' ? 'desc' : 'asc'
+        };
+      }
+      return { key: columnKey, direction: 'asc' };
+    });
+  };
+
+  // Reset all filters
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setDepartmentFilter('All');
+    setYearFilter('All');
+    setSortConfig({ key: 'sNo', direction: 'asc' });
+    setCurrentPage(1);
+  };
+
+  // Export CSV
+  const handleExportCSV = () => {
+    const headers = ['S.No', 'Student Name', 'Register No.', 'Department', 'Year'];
+    const rows = sortedStudents.map(s => [
+      s.sNo,
+      `"${s.name.replace(/"/g, '""')}"`,
+      `"${s.registerNo}"`,
+      `"${s.department.replace(/"/g, '""')}"`,
+      `"${s.year}"`
+    ]);
+
+    const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `Student_List_${MENTOR_NAME.replace(/\s+/g, '_')}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Export PDF / Print
+  const handleExportPDF = () => {
+    window.print();
+  };
 
   return (
-    <div className="app-layout">
-      {/* Top Navbar */}
-      <header className="top-header">
-        <div className="header-container">
-          <div className="brand-logo">
-            <span className="logo-icon">📊</span>
-            <h2>Mentor Dashboard</h2>
-          </div>
-          <div className="header-tagline">
-            Apollo Engineering College • Artificial Intelligence & Data Science
-          </div>
-        </div>
-      </header>
+    <div className={`app-root ${darkMode ? 'dark' : 'light'}`}>
+      {/* Top Header */}
+      <Header
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+        onExportCSV={handleExportCSV}
+        onExportPDF={handleExportPDF}
+      />
 
-      {/* Main Container */}
-      <main className="main-content">
-        {/* Mentor Information Card */}
-        <section className="section-mentor">
-          <MentorCard />
-        </section>
-
-        {/* Attendance Overview Summary */}
-        <section className="section-summary-cards">
-          <div className="summary-card-item blue">
-            <div className="summary-card-icon"><Users size={20} /></div>
-            <div>
-              <span className="summary-card-label">Assigned Mentees</span>
-              <h3 className="summary-card-value">10 Mentees</h3>
-            </div>
-          </div>
-
-          <div className="summary-card-item green">
-            <div className="summary-card-icon"><UserCheck size={20} /></div>
-            <div>
-              <span className="summary-card-label">Present Today</span>
-              <h3 className="summary-card-value">{presentCount} Students</h3>
-            </div>
-          </div>
-
-          <div className="summary-card-item red">
-            <div className="summary-card-icon"><UserX size={20} /></div>
-            <div>
-              <span className="summary-card-label">Absent Today</span>
-              <h3 className="summary-card-value">{absentCount} Students</h3>
-            </div>
-          </div>
-
-          <div className="summary-card-item orange">
-            <div className="summary-card-icon"><Clock size={20} /></div>
-            <div>
-              <span className="summary-card-label">Late Today</span>
-              <h3 className="summary-card-value">{lateCount} Students</h3>
-            </div>
-          </div>
-        </section>
-
-        {/* Student Details Management */}
-        <section className="section-students">
-          <div className="section-header">
-            <h2 className="section-title">Student Details & Daily Tracking</h2>
-            <span className="section-subtitle">Manage daily attendance, task progress %, and mentor remarks</span>
-          </div>
-
-          {/* Search & Filter Bar */}
-          <StudentFilterBar
+      {/* Main Content Area */}
+      <main className="main-container">
+        {/* Student List Section */}
+        <section className="student-section">
+          {/* Controls, Search & Filters */}
+          <StudentControls
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
-            attendanceFilter={attendanceFilter}
-            setAttendanceFilter={setAttendanceFilter}
-            totalCount={filteredStudents.length}
-            onReset={handleResetData}
+            departmentFilter={departmentFilter}
+            setDepartmentFilter={setDepartmentFilter}
+            yearFilter={yearFilter}
+            setYearFilter={setYearFilter}
+            departments={departments}
+            years={years}
+            totalStudentsCount={students.length}
+            filteredCount={filteredStudents.length}
+            onResetFilters={handleResetFilters}
           />
 
-          {/* Student Data Table */}
+          {/* Student Table */}
           <StudentTable
-            students={filteredStudents}
-            onEditStudent={handleEditStudent}
-            onUpdateAttendance={handleUpdateAttendance}
+            students={paginatedStudents}
+            sortConfig={sortConfig}
+            onSort={handleSort}
+            onResetFilters={handleResetFilters}
+          />
+
+          {/* Pagination */}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            totalItems={sortedStudents.length}
+            onPageChange={setCurrentPage}
           />
         </section>
       </main>
 
-      {/* Edit Student Details Modal */}
-      <EditStudentModal
-        student={selectedStudent}
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSave={handleSaveStudent}
-      />
+      {/* Footer */}
+      <footer className="mentor-footer">
+        <p>© {new Date().getFullYear()} Mentor Portal – S. Logeshwari. All rights reserved.</p>
+      </footer>
     </div>
   );
 }

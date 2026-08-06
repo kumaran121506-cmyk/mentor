@@ -1,136 +1,139 @@
 import React from 'react';
-import { Edit } from 'lucide-react';
+import { ArrowUpDown, ArrowUp, ArrowDown, SearchX } from 'lucide-react';
 
-export const StudentTable = ({ students, onEditStudent, onUpdateAttendance }) => {
+export function StudentTable({ students, sortConfig, onSort, onResetFilters }) {
+  const getSortIcon = (columnKey) => {
+    if (sortConfig.key !== columnKey) {
+      return <ArrowUpDown size={14} className="sort-icon inactive" />;
+    }
+    return sortConfig.direction === 'asc' ? (
+      <ArrowUp size={14} className="sort-icon active" />
+    ) : (
+      <ArrowDown size={14} className="sort-icon active" />
+    );
+  };
+
+  const getYearBadgeClass = (year) => {
+    switch (year) {
+      case 'I Year':
+        return 'badge-year-1';
+      case 'II Year':
+        return 'badge-year-2';
+      case 'III Year':
+        return 'badge-year-3';
+      case 'IV Year':
+        return 'badge-year-4';
+      default:
+        return 'badge-year-default';
+    }
+  };
+
+  const getDepartmentTagClass = (dept) => {
+    if (dept.includes('Computer') || dept.includes('Data') || dept.includes('Information')) return 'dept-tech';
+    if (dept.includes('Intelligence') || dept.includes('AIML')) return 'dept-ai';
+    if (dept.includes('Electronics') || dept.includes('Electrical')) return 'dept-ee';
+    if (dept.includes('Mechanical') || dept.includes('Civil')) return 'dept-eng';
+    return 'dept-sci';
+  };
+
   if (students.length === 0) {
     return (
-      <div className="card empty-state">
-        <p>No student records found matching the search or filter criteria.</p>
+      <div className="empty-table-container glass-card">
+        <div className="empty-icon-wrapper">
+          <SearchX size={44} className="empty-icon" />
+        </div>
+        <h3 className="empty-title">No Students Found</h3>
+        <p className="empty-description">
+          We couldn't find any students matching your search criteria or active filters.
+        </p>
+        <button className="empty-reset-btn" onClick={onResetFilters}>
+          Reset Search & Filters
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="card table-container">
-      <div className="table-responsive">
-        <table className="custom-table">
-          <thead>
-            <tr>
-              <th>Student Name</th>
-              <th>Roll No.</th>
-              <th>Register No.</th>
-              <th>Department</th>
-              <th>Year</th>
-              <th>Sec</th>
-              <th>Attendance Status</th>
-              <th>Daily Progress</th>
-              <th>Mentor Remarks</th>
-              <th>Last Updated</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {students.map((student) => (
-              <tr key={student.id}>
-                {/* Student Name */}
-                <td className="font-semibold text-primary">
-                  {student.name}
-                </td>
-
-                {/* Roll Number */}
-                <td className="font-medium">
-                  {student.rollNumber}
-                </td>
-
-                {/* Register Number */}
-                <td className="text-secondary text-sm">
-                  {student.registerNumber}
-                </td>
-
-                {/* Department */}
-                <td className="text-secondary text-sm">
+    <div className="table-responsive-container glass-card">
+      <table className="student-table">
+        <thead>
+          <tr>
+            <th 
+              className="sortable-th col-sno" 
+              onClick={() => onSort('sNo')}
+              title="Click to sort by S.No"
+            >
+              <div className="th-content">
+                <span>S.No</span>
+                {getSortIcon('sNo')}
+              </div>
+            </th>
+            <th 
+              className="sortable-th col-name" 
+              onClick={() => onSort('name')}
+              title="Click to sort by Student Name"
+            >
+              <div className="th-content">
+                <span>Student Name</span>
+                {getSortIcon('name')}
+              </div>
+            </th>
+            <th 
+              className="sortable-th col-reg" 
+              onClick={() => onSort('registerNo')}
+              title="Click to sort by Register No."
+            >
+              <div className="th-content">
+                <span>Register No.</span>
+                {getSortIcon('registerNo')}
+              </div>
+            </th>
+            <th 
+              className="sortable-th col-dept" 
+              onClick={() => onSort('department')}
+              title="Click to sort by Department"
+            >
+              <div className="th-content">
+                <span>Department</span>
+                {getSortIcon('department')}
+              </div>
+            </th>
+            <th 
+              className="sortable-th col-year" 
+              onClick={() => onSort('year')}
+              title="Click to sort by Year"
+            >
+              <div className="th-content">
+                <span>Year</span>
+                {getSortIcon('year')}
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {students.map((student) => (
+            <tr key={student.registerNo} className="student-table-row">
+              <td className="cell-sno">{student.sNo}</td>
+              <td className="cell-name">
+                <span className="student-full-name">{student.name}</span>
+              </td>
+              <td className="cell-reg">
+                <code className="reg-number-code">{student.registerNo}</code>
+              </td>
+              <td className="cell-dept">
+                <span className={`dept-badge ${getDepartmentTagClass(student.department)}`}>
                   {student.department}
-                </td>
-
-                {/* Year */}
-                <td className="text-sm">
+                </span>
+              </td>
+              <td className="cell-year">
+                <span className={`year-badge ${getYearBadgeClass(student.year)}`}>
                   {student.year}
-                </td>
-
-                {/* Section */}
-                <td className="text-sm font-medium">
-                  {student.section}
-                </td>
-
-                {/* Attendance Status */}
-                <td>
-                  <div className="status-button-group">
-                    <button
-                      type="button"
-                      onClick={() => onUpdateAttendance(student.id, 'Present')}
-                      className={`status-btn present ${student.attendanceStatus === 'Present' ? 'active' : ''}`}
-                    >
-                      Present
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onUpdateAttendance(student.id, 'Absent')}
-                      className={`status-btn absent ${student.attendanceStatus === 'Absent' ? 'active' : ''}`}
-                    >
-                      Absent
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onUpdateAttendance(student.id, 'Late')}
-                      className={`status-btn late ${student.attendanceStatus === 'Late' ? 'active' : ''}`}
-                    >
-                      Late
-                    </button>
-                  </div>
-                </td>
-
-                {/* Daily Progress (%) */}
-                <td className="progress-cell">
-                  <div className="progress-header">
-                    <span className="font-semibold text-sm">{student.dailyProgress}%</span>
-                  </div>
-                  <div className="progress-track">
-                    <div 
-                      className="progress-fill"
-                      style={{ 
-                        width: `${student.dailyProgress}%`,
-                        backgroundColor: student.dailyProgress >= 80 ? '#10b981' :
-                                         student.dailyProgress >= 50 ? '#2563eb' : '#ef4444'
-                      }}
-                    />
-                  </div>
-                </td>
-
-                {/* Mentor Remarks */}
-                <td className="remarks-cell" title={student.mentorRemarks}>
-                  {student.mentorRemarks || 'No remarks added'}
-                </td>
-
-                {/* Last Updated Time */}
-                <td className="text-muted text-xs">
-                  {student.lastUpdated}
-                </td>
-
-                {/* Action Button */}
-                <td>
-                  <button
-                    type="button"
-                    onClick={() => onEditStudent(student)}
-                    className="btn btn-edit"
-                  >
-                    <Edit size={14} /> Edit
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
-};
+}
