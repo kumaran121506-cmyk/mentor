@@ -3,9 +3,16 @@ import { useMentor } from '../../context/MentorContext';
 import { X, Save, Flag, User, IdCard, Building, Award } from 'lucide-react';
 
 export const StudentDetailModal = () => {
-  const { selectedStudent, setSelectedStudent, updateStudentDetails, toggleFlag } = useMentor();
+  const { selectedStudent } = useMentor();
 
   if (!selectedStudent) return null;
+
+  // key remounts the form when a different student is selected
+  return <StudentDetailForm key={selectedStudent.id} />;
+};
+
+const StudentDetailForm = () => {
+  const { selectedStudent, setSelectedStudent, updateStudentDetails, toggleFlag } = useMentor();
 
   const [formData, setFormData] = useState({ ...selectedStudent });
 
